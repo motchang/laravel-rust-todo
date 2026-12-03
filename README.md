@@ -1,23 +1,23 @@
 # Laravel for Rust Todo
 
-[Laravel for Rust](https://laravel.com/blog/introducing-laravel-for-rust)（`laravel-rust` 0.1.4, beta）で作った todo アプリのサンプルです。
-公式スケルトン [laravel/rust](https://github.com/laravel/rust) をベースに、Inertia + React + TypeScript + Tailwind のフロントエンドを使っています。
-データベースサーバーなしで動かせるように、PostgreSQL の代わりに SQLite を使っています。
+A sample todo app built with [Laravel for Rust](https://laravel.com/blog/introducing-laravel-for-rust) (`laravel-rust` 0.1.4, beta).
+It starts from the official [laravel/rust](https://github.com/laravel/rust) skeleton and uses its Inertia + React + TypeScript + Tailwind frontend.
+It uses SQLite instead of PostgreSQL, so it runs without a database server.
 
-## できること
+## Features
 
-- todo の追加（タイトル必須・255 文字まで）
-- 完了 / 未完了の切り替え
-- ダブルクリックでタイトルを編集
-- 削除と、完了済みの一括削除
-- 「すべて / 未完了 / 完了済み」での絞り込み
+- Add todos (title required, up to 255 characters)
+- Mark todos as completed or active
+- Double-click a title to edit it
+- Delete a todo, or clear every completed todo at once
+- Filter by all, active, or completed
 
-## 必要なもの
+## Requirements
 
-- Rust 1.99 以降
-- Node.js 22.18 以降
+- Rust 1.99 or later
+- Node.js 22.18 or later
 
-## 起動
+## Getting started
 
 ```shell
 cp .env.example .env
@@ -28,10 +28,10 @@ npm run build
 cargo run
 ```
 
-http://127.0.0.1:8000 を開くと todo の一覧が表示されます。
-[Laravel CLI](https://laravel.com/rust/docs/installation#installing-the-laravel-cli) を入れていれば、`laravel dev` でサーバー、キューワーカー、Vite をまとめて起動できます。
+Open http://127.0.0.1:8000 to see the todo list.
+If you have the [Laravel CLI](https://laravel.com/rust/docs/installation#installing-the-laravel-cli) installed, `laravel dev` starts the server, a queue worker, and Vite together.
 
-## テスト
+## Testing
 
 ```shell
 cargo test
@@ -39,29 +39,29 @@ npm run types:check
 npm run check
 ```
 
-## 主なファイル
+## Key files
 
-| ファイル | 内容 |
+| File | Contents |
 | --- | --- |
-| `database/migrations/2026_12_03_000000_create_todos_table.rs` | `todos` テーブルのマイグレーション |
-| `src/models/todo.rs` | `Todo` モデルとファクトリ |
-| `src/routes/web.rs` | ルート定義（`resource!` マクロ） |
-| `src/http/handlers/todos.rs` | 一覧・追加・更新・削除のハンドラーと入力の検証 |
-| `src/http/handlers/completed_todos.rs` | 完了済みの一括削除 |
-| `resources/js/pages/Todos/Index.tsx` | 画面（Inertia の React ページ） |
-| `tests/todos.rs` | HTTP の機能テスト |
+| `database/migrations/2026_12_03_000000_create_todos_table.rs` | Migration for the `todos` table |
+| `src/models/todo.rs` | `Todo` model and factory |
+| `src/routes/web.rs` | Routes (registered with the `resource!` macro) |
+| `src/http/handlers/todos.rs` | List, create, update, and delete handlers with input validation |
+| `src/http/handlers/completed_todos.rs` | Clearing completed todos |
+| `resources/js/pages/Todos/Index.tsx` | The page (an Inertia React page) |
+| `tests/todos.rs` | HTTP feature tests |
 
-## ルート
+## Routes
 
-| メソッド | URI | ハンドラー |
+| Method | URI | Handler |
 | --- | --- | --- |
-| `GET` | `/` | `/todos` へリダイレクト |
+| `GET` | `/` | Redirects to `/todos` |
 | `GET` | `/todos` | `todos::index` |
 | `POST` | `/todos` | `todos::store` |
 | `PUT`, `PATCH` | `/todos/{todo}` | `todos::update` |
 | `DELETE` | `/todos/{todo}` | `todos::destroy` |
 | `DELETE` | `/completed-todos` | `completed_todos::destroy` |
 
-## ライセンス
+## License
 
-スケルトン由来のコードは MIT ライセンスです（`LICENSE.md`）。
+Code from the skeleton is licensed under the MIT license (`LICENSE.md`).

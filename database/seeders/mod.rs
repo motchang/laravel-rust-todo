@@ -11,7 +11,7 @@ pub async fn database() -> laravel::Result<()> {
     })
     .await?;
 
-    for title in ["Laravel for Rust を試す", "todo アプリを作る", "Codex のレビューを待つ"] {
+    for title in ["Try Laravel for Rust", "Build a todo app", "Wait for the Codex review"] {
         create!(Todo { title }).await?;
     }
 
