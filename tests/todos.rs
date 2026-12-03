@@ -100,6 +100,23 @@ async fn a_todo_can_be_renamed(app: Application) -> laravel::Result<()> {
 }
 
 #[laravel::test]
+async fn a_rename_that_is_too_long_reports_its_error_on_the_edit_form(app: Application) -> laravel::Result<()> {
+    let todo = Todo::factory().create().await?;
+
+    app.patch(route!(app::http::handlers::todos::update, &todo)?)
+        .from("/todos")
+        .form([("title", "x".repeat(256))])
+        .await
+        .assert_redirect_back()
+        .assert_invalid_in("edit", &["title"]);
+
+    let unchanged = Todo::find_or_fail(todo.id).await?;
+    assert_eq!(unchanged.title, todo.title);
+
+    Ok(())
+}
+
+#[laravel::test]
 async fn a_todo_can_be_deleted(app: Application) -> laravel::Result<()> {
     let todo = Todo::factory().create().await?;
 

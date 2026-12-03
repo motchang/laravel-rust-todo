@@ -113,17 +113,45 @@ export default function Index({ todos, filters, remaining, completed }: Props) {
 
 function TodoItem({ todo }: { todo: Todo }) {
     const [editing, setEditing] = useState(false);
+    const [draft, setDraft] = useState(todo.title);
+    const [error, setError] = useState<string>();
+    const [saving, setSaving] = useState(false);
 
-    function update(data: Partial<Pick<Todo, 'title' | 'completed'>>) {
-        router.patch(`/todos/${todo.id}`, data, { preserveScroll: true });
+    function toggle() {
+        router.patch(`/todos/${todo.id}`, { completed: !todo.completed }, { preserveScroll: true });
     }
 
-    function save(title: string) {
-        setEditing(false);
+    function startEditing() {
+        setDraft(todo.title);
+        setError(undefined);
+        setEditing(true);
+    }
 
-        if (title.trim() !== '' && title !== todo.title) {
-            update({ title });
+    function cancel() {
+        setError(undefined);
+        setEditing(false);
+    }
+
+    function save() {
+        if (saving) return;
+
+        if (draft.trim() === '' || draft === todo.title) {
+            cancel();
+            return;
         }
+
+        router.patch(
+            `/todos/${todo.id}`,
+            { title: draft },
+            {
+                preserveScroll: true,
+                errorBag: 'edit',
+                onStart: () => setSaving(true),
+                onFinish: () => setSaving(false),
+                onSuccess: cancel,
+                onError: (errors) => setError(errors.title),
+            },
+        );
     }
 
     return (
@@ -131,25 +159,30 @@ function TodoItem({ todo }: { todo: Todo }) {
             <input
                 type="checkbox"
                 checked={todo.completed}
-                onChange={() => update({ completed: !todo.completed })}
+                onChange={toggle}
                 aria-label={`Complete ${todo.title}`}
                 className="size-5 accent-red-600"
             />
             {editing ? (
-                <input
-                    defaultValue={todo.title}
-                    autoFocus
-                    aria-label="Edit todo"
-                    onBlur={(event) => save(event.currentTarget.value)}
-                    onKeyDown={(event) => {
-                        if (event.key === 'Enter') save(event.currentTarget.value);
-                        if (event.key === 'Escape') setEditing(false);
-                    }}
-                    className="grow rounded border border-stone-300 px-2 py-1"
-                />
+                <div className="flex grow flex-col gap-1">
+                    <input
+                        value={draft}
+                        autoFocus
+                        aria-label="Edit todo"
+                        aria-invalid={error !== undefined}
+                        onChange={(event) => setDraft(event.currentTarget.value)}
+                        onBlur={save}
+                        onKeyDown={(event) => {
+                            if (event.key === 'Enter') save();
+                            if (event.key === 'Escape') cancel();
+                        }}
+                        className="rounded border border-stone-300 px-2 py-1"
+                    />
+                    {error && <p className="text-sm text-red-600">{error}</p>}
+                </div>
             ) : (
                 <span
-                    onDoubleClick={() => setEditing(true)}
+                    onDoubleClick={startEditing}
                     title="Double-click to edit"
                     className={todo.completed ? 'grow text-stone-400 line-through' : 'grow'}
                 >

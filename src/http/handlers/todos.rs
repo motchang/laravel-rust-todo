@@ -30,7 +30,7 @@ pub struct NewTodo {
 }
 
 #[laravel::input(fills = Todo)]
-#[validate(anyone)]
+#[validate(anyone, form = "edit")]
 pub struct EditTodo {
     #[validate(required, max_length(255))]
     pub title: Sometimes<String>,
